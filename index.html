@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel da Tabela Oficial — Consultor Claro</title>
+<style>
+  :root {
+    --red: #DA291C;
+    --red-deep: #A81E14;
+    --ink: #17181C;
+    --ink-soft: #3C3F46;
+    --muted: #6B7079;
+    --line: #E3E4E8;
+    --paper: #FFFFFF;
+    --soft: #F4F4F6;
+    --green: #12813F;
+    --green-soft: #E8F6EE;
+    --amber: #9A5B00;
+    --amber-soft: #FFF4DE;
+    --radius: 16px;
+    --shadow: 0 12px 32px rgba(17, 18, 22, .08);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--soft);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.45;
+  }
+  button, input, textarea { font: inherit; }
+  button { cursor: pointer; }
+  .wrap { width: min(980px, 100%); margin: 0 auto; padding: 18px 16px 56px; }
+  .top {
+    background: var(--red);
+    color: #fff;
+    padding: 18px 0 22px;
+    box-shadow: 0 6px 20px rgba(218, 41, 28, .22);
+  }
+  .top .wrap { padding-top: 0; padding-bottom: 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-weight: 900; letter-spacing: -.02em; font-size: 20px;
+  }
+  .brand i {
+    width: 30px; height: 30px; border-radius: 9px; background: #fff;
+    display: inline-block; position: relative;
+  }
+  .brand i::before, .brand i::after {
+    content: ""; position: absolute; background: var(--red); border-radius: 3px;
+  }
+  .brand i::before { width: 14px; height: 6px; left: 8px; top: 8px; }
+  .brand i::after { width: 6px; height: 14px; left: 8px; top: 8px; }
+  .top p { margin: 0; opacity: .92; font-size: 13px; }
+  .top .spacer { flex: 1; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.34);
+    color: #fff; border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+  }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 20px; margin-top: 18px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.02em; }
+  .card h3 { margin: 0 0 10px; font-size: 15px; }
+  .lead { margin: 0 0 14px; color: var(--ink-soft); font-size: 14px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .field { display: block; margin-top: 12px; }
+  .field > span { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin-bottom: 6px; }
+  .field input, .field textarea {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 11px;
+    padding: 11px 12px; background: #fff; color: var(--ink); outline: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(218,41,28,.12); }
+  .field textarea { min-height: 92px; resize: vertical; }
+  .field .hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; border-radius: 11px; padding: 11px 16px; font-weight: 800;
+    background: var(--soft); color: var(--ink); min-height: 44px;
+  }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn--primary { background: var(--red); color: #fff; }
+  .btn--primary:hover:not(:disabled) { background: var(--red-deep); }
+  .btn--ghost { background: #fff; border: 1.5px solid var(--line); }
+  .btn--danger { background: #fff; border: 1.5px solid #F0B7B2; color: var(--red-deep); }
+  .btn--small { min-height: 34px; padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .actions .spacer { flex: 1; }
+  .notice {
+    display: flex; gap: 10px; align-items: flex-start;
+    border-radius: 12px; padding: 12px 14px; font-size: 13px; margin: 12px 0 0;
+    background: var(--amber-soft); color: var(--amber); border: 1px solid #F0D49B;
+  }
+  .notice--info { background: #EEF4FF; color: #1E4C9A; border-color: #C9DAF8; }
+  .notice--error { background: #FDECEA; color: var(--red-deep); border-color: #F3BDB7; }
+  .notice--ok { background: var(--green-soft); color: var(--green); border-color: #B9E3C9; }
+  .status { margin-top: 14px; font-size: 13px; font-weight: 700; min-height: 20px; }
+  .status[data-tone="ok"] { color: var(--green); }
+  .status[data-tone="error"] { color: var(--red-deep); }
+  .status[data-tone="busy"] { color: var(--amber); }
+  .plan {
+    border: 1.5px solid var(--line); border-radius: 14px; padding: 14px;
+    margin-top: 12px; background: #fff;
+  }
+  .plan-head { display: flex; align-items: center; gap: 10px; }
+  .plan-head strong { font-size: 14px; }
+  .plan-head .spacer { flex: 1; }
+  .plan .grid { gap: 10px; }
+  .plan .field { margin-top: 8px; }
+  .plan .field textarea { min-height: 108px; }
+  .steps { margin: 10px 0 0; padding-left: 20px; color: var(--ink-soft); font-size: 13.5px; }
+  .steps li { margin: 7px 0; }
+  .steps a { color: var(--red-deep); font-weight: 700; }
+  .token-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .token-row input { flex: 1 1 260px; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="brand"><i aria-hidden="true"></i> Consultor Claro</span>
+    <p>Painel da tabela oficial</p>
+    <span class="spacer"></span>
+    <span class="badge" id="connBadge">Não conectado</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" id="setupCard">
+    <h2>Conectar o painel</h2>
+    <p class="lead">O painel publica a tabela que todos os apps da equipe usam. Para publicar, cole abaixo um token fino do GitHub com acesso somente a este repositório.</p>
+
+    <ol class="steps">
+      <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+      <li>Em <strong>Repository access</strong>, escolha <strong>Only select repositories</strong> e marque <strong>consultor-claro-tabela</strong>.</li>
+      <li>Em <strong>Permissions → Repository permissions</strong>, coloque <strong>Contents: Read and write</strong>.</li>
+      <li>Defina uma validade (sugestão: 90 dias), gere e copie o token.</li>
+      <li>Cole no campo abaixo e toque em <strong>Salvar neste aparelho</strong>.</li>
+    </ol>
+
+    <div class="notice">
+      <span aria-hidden="true">🔒</span>
+      <span>O token fica salvo apenas neste navegador. Se perder o celular ou o token vencer, remova a chave aqui e gere outra no GitHub.</span>
+    </div>
+
+    <label class="field">
+      <span>Token do GitHub</span>
+      <div class="token-row">
+        <input type="password" id="tokenInput" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+        <button type="button" class="btn btn--primary" id="saveTokenBtn">Salvar neste aparelho</button>
+      </div>
+      <p class="hint">O token não é enviado para nenhum lugar além da API do GitHub.</p>
+    </label>
+    <p class="status" id="setupStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="editorCard" hidden>
+    <h2>Tabela oficial</h2>
+    <p class="lead">Edite os dados abaixo e toque em <strong>Publicar alterações</strong>. Os apps dos vendedores recebem ao abrir ou reabrir com internet.</p>
+
+    <label class="field">
+      <span>Título do simulador</span>
+      <input type="text" id="titleInput" maxlength="60" autocomplete="off" placeholder="Consultor Claro">
+    </label>
+
+    <label class="field">
+      <span>Frase da campanha</span>
+      <textarea id="campaignInput" maxlength="360" rows="3" placeholder="Oferta válida até o fim do mês..."></textarea>
+      <p class="hint"><span id="campaignCount">0</span>/360 caracteres.</p>
+    </label>
+
+    <div class="actions" style="margin-top:18px">
+      <h3 style="margin:0;align-self:center">Planos</h3>
+      <span class="muted" id="planCount"></span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--ghost btn--small" id="addPlanBtn">+ Adicionar plano</button>
+    </div>
+    <div id="planList"></div>
+
+    <div class="actions">
+      <button type="button" class="btn btn--primary" id="publishBtn">Publicar alterações</button>
+      <button type="button" class="btn btn--ghost" id="reloadBtn">Recarregar do publicado</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--danger" id="removeTokenBtn">Remover chave</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="muted" id="lastPublished"></p>
+  </section>
+
+  <p class="footer">Ferramenta de apoio à venda do consultor. Não é um aplicativo oficial da Claro.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var OWNER = 'PedrohDev07';
+  var REPO = 'consultor-claro-tabela';
+  var BRANCH = 'master';
+  var FILE = 'tabela.json';
+  var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + FILE;
+  var RAW = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/' + FILE;
+  var TOKEN_KEY = 'consultorClaro.adminToken.v1';
+
+  var state = {
+    token: '',
+    sha: null,
+    updatedAt: '',
+    busy: false
+  };
+
+  var dom = {
+    setupCard: document.getElementById('setupCard'),
+    editorCard: document.getElementById('editorCard'),
+    tokenInput: document.getElementById('tokenInput'),
+    saveTokenBtn: document.getElementById('saveTokenBtn'),
+    setupStatus: document.getElementById('setupStatus'),
+    connBadge: document.getElementById('connBadge'),
+    titleInput: document.getElementById('titleInput'),
+    campaignInput: document.getElementById('campaignInput'),
+    campaignCount: document.getElementById('campaignCount'),
+    planList: document.getElementById('planList'),
+    planCount: document.getElementById('planCount'),
+    addPlanBtn: document.getElementById('addPlanBtn'),
+    publishBtn: document.getElementById('publishBtn'),
+    reloadBtn: document.getElementById('reloadBtn'),
+    removeTokenBtn: document.getElementById('removeTokenBtn'),
+    status: document.getElementById('status'),
+    lastPublished: document.getElementById('lastPublished')
+  };
+
+  function readToken() {
+    try {
+      return window.localStorage.getItem(TOKEN_KEY) || '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function writeToken(value) {
+    try {
+      if (value) window.localStorage.setItem(TOKEN_KEY, value);
+      else window.localStorage.removeItem(TOKEN_KEY);
+    } catch (error) {
+      /* armazenamento indisponível */
+    }
+  }
+
+  function setStatus(text, tone) {
+    dom.status.textContent = text || '';
+    dom.status.setAttribute('data-tone', tone || '');
+  }
+
+  function setSetupStatus(text, tone) {
+    dom.setupStatus.textContent = text || '';
+    dom.setupStatus.setAttribute('data-tone', tone || '');
+  }
+
+  function setBusy(value) {
+    state.busy = value;
+    dom.publishBtn.disabled = value;
+    dom.reloadBtn.disabled = value;
+    dom.addPlanBtn.disabled = value;
+    dom.removeTokenBtn.disabled = value;
+    dom.saveTokenBtn.disabled = value;
+  }
+
+  function showConnected(connected) {
+    dom.setupCard.hidden = connected;
+    dom.editorCard.hidden = !connected;
+    dom.connBadge.textContent = connected ? 'Conectado' : 'Não conectado';
+  }
+
+  function decodeBase64Utf8(value) {
+    var clean = String(value || '').replace(/\s+/g, '');
+    var binary = window.atob(clean);
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function encodeBase64Utf8(value) {
+    var bytes = new TextEncoder().encode(value);
+    var binary = '';
+    for (var i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+    return window.btoa(binary);
+  }
+
+  function apiHeaders() {
+    return {
+      'Authorization': 'Bearer ' + state.token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': 'application/json'
+    };
+  }
+
+  function friendlyApiError(status, body) {
+    if (status === 401) return 'Chave inválida ou expirada. Remova a chave e gere outra no GitHub.';
+    if (status === 403) return 'A chave não tem permissão de escrita neste repositório. Confira Contents: Read and write.';
+    if (status === 404) return 'Arquivo ou repositório não encontrado. Confira o acesso da chave.';
+    if (status === 409) return 'O arquivo mudou enquanto você editava. Recarregue e tente de novo.';
+    if (status === 422) return 'O GitHub recusou a publicação. Confira os dados e tente de novo.';
+    if (status === 429) return 'Muitas tentativas em pouco tempo. Aguarde alguns minutos.';
+    var detail = '';
+    try {
+      var parsed = JSON.parse(body);
+      detail = parsed && parsed.message ? ' (' + parsed.message + ')' : '';
+    } catch (error) { /* corpo não é JSON */ }
+    return 'Falha na API do GitHub: HTTP ' + status + detail + '.';
+  }
+
+  function validate(table) {
+    var errors = [];
+    var title = String(table.title || '').trim();
+    var campaign = String(table.campaignNote || '').trim();
+    if (title.length < 1 || title.length > 60) errors.push('O título precisa ter de 1 a 60 caracteres.');
+    if (campaign.length > 360) errors.push('A campanha pode ter no máximo 360 caracteres.');
+    if (!Array.isArray(table.plans) || table.plans.length < 1) errors.push('Inclua pelo menos um plano.');
+    if (table.plans.length > 8) errors.push('O máximo é 8 planos.');
+
+    (table.plans || []).forEach(function (plan, index) {
+      var label = 'Plano ' + (index + 1);
+      var name = String(plan.name || '').trim();
+      var price = Number(plan.price);
+      var badge = String(plan.badge || '').trim();
+      var benefits = (plan.benefits || []).map(function (item) {
+        return String(item || '').trim();
+      }).filter(Boolean);
+
+      if (name.length < 2 || name.length > 60) errors.push(label + ': o nome precisa ter de 2 a 60 caracteres.');
+      if (!isFinite(price) || price <= 0) errors.push(label + ': informe um preço maior que zero.');
+      if (badge.length > 28) errors.push(label + ': o selo pode ter no máximo 28 caracteres.');
+      if (benefits.length < 1) errors.push(label + ': inclua pelo menos um benefício.');
+      if (benefits.length > 10) errors.push(label + ': o máximo é 10 benefícios.');
+    });
+
+    return errors;
+  }
+
+  function collectTable() {
+    var plans = [];
+    Array.prototype.forEach.call(dom.planList.querySelectorAll('.plan'), function (card) {
+      var benefits = String(card.querySelector('.plan-benefits').value || '')
+        .split(/\r?\n/)
+        .map(function (line) { return line.trim(); })
+        .filter(Boolean);
+      plans.push({
+        id: card.getAttribute('data-plan-id') || newPlanId(),
+        name: String(card.querySelector('.plan-name').value || '').trim(),
+        price: Number(String(card.querySelector('.plan-price').value || '').replace(/\./g, '').replace(',', '.')),
+        badge: String(card.querySelector('.plan-badge').value || '').trim(),
+        benefits: benefits
+      });
+    });
+
+    return {
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      title: String(dom.titleInput.value || '').trim(),
+      campaignNote: String(dom.campaignInput.value || '').trim(),
+      plans: plans
+    };
+  }
+
+  function newPlanId() {
+    return 'plano-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1000).toString(36);
+  }
+
+  function updateCounts() {
+    var cards = dom.planList.querySelectorAll('.plan');
+    dom.planCount.textContent = cards.length + (cards.length === 1 ? ' plano' : ' planos');
+    dom.campaignCount.textContent = String(dom.campaignInput.value || '').length;
+  }
+
+  function addPlanCard(plan) {
+    var card = document.createElement('article');
+    card.className = 'plan';
+    card.setAttribute('data-plan-id', plan && plan.id ? plan.id : newPlanId());
+
+    var head = document.createElement('div');
+    head.className = 'plan-head';
+    var title = document.createElement('strong');
+    title.textContent = 'Plano';
+    head.appendChild(title);
+    var spacer = document.createElement('span');
+    spacer.className = 'spacer';
+    head.appendChild(spacer);
+    var remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn btn--danger btn--small';
+    remove.textContent = 'Remover';
+    remove.addEventListener('click', function () {
+      card.remove();
+      updateCounts();
+    });
+    head.appendChild(remove);
+    card.appendChild(head);
+
+    var grid = document.createElement('div');
+    grid.className = 'grid';
+
+    var nameField = document.createElement('label');
+    nameField.className = 'field';
+    nameField.innerHTML = '<span>Nome do plano</span>';
+    var nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'plan-name';
+    nameInput.maxLength = 60;
+    nameInput.value = plan && plan.name ? plan.name : '';
+    nameInput.placeholder = 'Combo Fibra 500 Mega';
+    nameField.appendChild(nameInput);
+    grid.appendChild(nameField);
+
+    var priceField = document.createElement('label');
+    priceField.className = 'field';
+    priceField.innerHTML = '<span>Preço mensal (R$)</span>';
+    var priceInput = document.createElement('input');
+    priceInput.type = 'text';
+    priceInput.className = 'plan-price';
+    priceInput.inputMode = 'decimal';
+    priceInput.value = plan && isFinite(Number(plan.price)) ? Number(plan.price).toFixed(2).replace('.', ',') : '';
+    priceInput.placeholder = '99,90';
+    priceField.appendChild(priceInput);
+    grid.appendChild(priceField);
+    card.appendChild(grid);
+
+    var badgeField = document.createElement('label');
+    badgeField.className = 'field';
+    badgeField.innerHTML = '<span>Selo (opcional)</span>';
+    var badgeInput = document.createElement('input');
+    badgeInput.type = 'text';
+    badgeInput.className = 'plan-badge';
+    badgeInput.maxLength = 28;
+    badgeInput.value = plan && plan.badge ? plan.badge : '';
+    badgeInput.placeholder = 'Mais Vendido';
+    badgeField.appendChild(badgeInput);
+    card.appendChild(badgeField);
+
+    var benefitsField = document.createElement('label');
+    benefitsField.className = 'field';
+    benefitsField.innerHTML = '<span>Benefícios (um por linha)</span>';
+    var benefitsInput = document.createElement('textarea');
+    benefitsInput.className = 'plan-benefits';
+    benefitsInput.rows = 5;
+    benefitsInput.value = plan && Array.isArray(plan.benefits) ? plan.benefits.join('\n') : '';
+    benefitsInput.placeholder = '500 Mega de internet fibra\nWi-Fi 6 incluso\nInstalação gratuita';
+    benefitsField.appendChild(benefitsInput);
+    card.appendChild(benefitsField);
+
+    dom.planList.appendChild(card);
+    updateCounts();
+  }
+
+  function fillForm(table) {
+    dom.titleInput.value = table.title || 'Consultor Claro';
+    dom.campaignInput.value = table.campaignNote || '';
+    dom.planList.textContent = '';
+    (table.plans || []).forEach(addPlanCard);
+    updateCounts();
+    state.updatedAt = table.updatedAt || '';
+    dom.lastPublished.textContent = state.updatedAt
+      ? 'Última publicação: ' + formatDate(state.updatedAt)
+      : '';
+  }
+
+  function formatDate(value) {
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return value;
+    try {
+      return date.toLocaleString('pt-BR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    } catch (error) {
+      return date.toISOString();
+    }
+  }
+
+  function fetchTable() {
+    return window.fetch(API + '?ref=' + BRANCH + '&t=' + Date.now(), {
+      method: 'GET',
+      headers: apiHeaders(),
+      cache: 'no-store'
+    }).then(function (response) {
+      return response.text().then(function (body) {
+        if (!response.ok) throw new Error(friendlyApiError(response.status, body));
+        var payload = JSON.parse(body);
+        state.sha = payload.sha || null;
+        return JSON.parse(decodeBase64Utf8(payload.content));
+      });
+    });
+  }
+
+  function loadPublished(showMessage) {
+    if (!state.token || state.busy) return;
+    setBusy(true);
+    setStatus('Carregando tabela publicada...', 'busy');
+    fetchTable().then(function (table) {
+      fillForm(table);
+      setStatus(showMessage ? 'Tabela carregada do publicado.' : '', 'ok');
+    }).catch(function (error) {
+      setStatus(error.message || 'Não foi possível carregar a tabela.', 'error');
+    }).finally(function () {
+      setBusy(false);
+    });
+  }
+
+  function publish(table, retry) {
+    var body = {
+      message: 'Atualiza tabela oficial pelo painel',
+      content: encodeBase64Utf8(JSON.stringify(table, null, 2) + '\n'),
+      branch: BRANCH
+    };
+    if (state.sha) body.sha = state.sha;
+
+    return window.fetch(API, {
+      method: 'PUT',
+      headers: apiHeaders(),
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    }).then(function (response) {
+      return response.text().then(function (text) {
+        if (response.status === 409 && !retry) {
+          return fetchTable().then(function () {
+            return publish(table, true);
+          });
+        }
+        if (!response.ok) throw new Error(friendlyApiError(response.status, text));
+        var payload = JSON.parse(text);
+        state.sha = payload.content && payload.content.sha ? payload.content.sha : state.sha;
+        return true;
+      });
+    });
+  }
+
+  function waitForPropagation(expectedUpdatedAt) {
+    var deadline = Date.now() + 30000;
+    function attempt() {
+      return window.fetch(RAW + '?v=' + Date.now(), { cache: 'no-store' }).then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      }).then(function (table) {
+        if (table && table.updatedAt === expectedUpdatedAt) return true;
+        if (Date.now() >= deadline) return false;
+        return new Promise(function (resolve) {
+          window.setTimeout(resolve, 2000);
+        }).then(attempt);
+      }).catch(function () {
+        if (Date.now() >= deadline) return false;
+        return new Promise(function (resolve) {
+          window.setTimeout(resolve, 2000);
+        }).then(attempt);
+      });
+    }
+    return attempt();
+  }
+
+  function publishFromForm() {
+    if (!state.token || state.busy) return;
+    var table = collectTable();
+    var errors = validate(table);
+    if (errors.length) {
+      setStatus(errors[0], 'error');
+      return;
+    }
+
+    setBusy(true);
+    setStatus('Publicando...', 'busy');
+    publish(table, false).then(function () {
+      setStatus('Publicado. Confirmando no endereço público...', 'busy');
+      return waitForPropagation(table.updatedAt).then(function (confirmed) {
+        if (confirmed) {
+          state.updatedAt = table.updatedAt;
+          dom.lastPublished.textContent = 'Última publicação: ' + formatDate(table.updatedAt);
+          setStatus('Publicado. Os apps recebem ao abrir ou reabrir com internet.', 'ok');
+        } else {
+          setStatus('O GitHub aceitou a publicação, mas a confirmação demorou. Recarregue em alguns minutos.', 'error');
+        }
+      });
+    }).catch(function (error) {
+      setStatus(error.message || 'Não foi possível publicar.', 'error');
+    }).finally(function () {
+      setBusy(false);
+    });
+  }
+
+  function connect(token) {
+    state.token = token;
+    writeToken(token);
+    showConnected(true);
+    loadPublished(false);
+  }
+
+  dom.saveTokenBtn.addEventListener('click', function () {
+    var token = String(dom.tokenInput.value || '').trim();
+    if (!token) {
+      setSetupStatus('Cole o token antes de salvar.', 'error');
+      return;
+    }
+    if (!/^(github_pat_|ghp_)/.test(token)) {
+      setSetupStatus('Esse valor não parece um token do GitHub. Confira e tente de novo.', 'error');
+      return;
+    }
+    setSetupStatus('Conectando...', 'busy');
+    state.token = token;
+    fetchTable().then(function (table) {
+      writeToken(token);
+      dom.tokenInput.value = '';
+      setSetupStatus('', '');
+      showConnected(true);
+      fillForm(table);
+      setStatus('Conectado. Tabela carregada.', 'ok');
+    }).catch(function (error) {
+      state.token = '';
+      setSetupStatus(error.message || 'Não foi possível conectar.', 'error');
+    });
+  });
+
+  dom.tokenInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') dom.saveTokenBtn.click();
+  });
+
+  dom.addPlanBtn.addEventListener('click', function () {
+    addPlanCard({ id: newPlanId(), name: '', price: 0, badge: '', benefits: [] });
+  });
+
+  dom.campaignInput.addEventListener('input', updateCounts);
+
+  dom.publishBtn.addEventListener('click', publishFromForm);
+
+  dom.reloadBtn.addEventListener('click', function () {
+    if (window.confirm('Recarregar do publicado? As alterações não publicadas serão perdidas.')) {
+      loadPublished(true);
+    }
+  });
+
+  dom.removeTokenBtn.addEventListener('click', function () {
+    if (!window.confirm('Remover a chave deste navegador? Você poderá colar outra depois.')) return;
+    state.token = '';
+    state.sha = null;
+    writeToken('');
+    showConnected(false);
+    setSetupStatus('Chave removida deste navegador.', 'ok');
+  });
+
+  var saved = readToken();
+  if (saved) {
+    state.token = saved;
+    showConnected(true);
+    loadPublished(false);
+  } else {
+    showConnected(false);
+  }
+})();
+</script>
+</body>
+</html>
