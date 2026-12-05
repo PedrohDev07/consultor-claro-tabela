@@ -208,9 +208,9 @@
   var BRANCH = 'master';
   var FILE = 'tabela.json';
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + FILE;
+  var COMMITS_API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/commits/' + BRANCH;
   var RAW = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/' + FILE;
-  var CDN = 'https://cdn.jsdelivr.net/gh/' + OWNER + '/' + REPO + '@' + BRANCH + '/' + FILE;
-  var PURGE = 'https://purge.jsdelivr.net/gh/' + OWNER + '/' + REPO + '@' + BRANCH + '/' + FILE;
+  var RAW_AT = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/';
   var TOKEN_KEY = 'consultorClaro.adminToken.v1';
 
   var state = {
@@ -540,19 +540,33 @@
         if (!response.ok) throw new Error(friendlyApiError(response.status, text));
         var payload = JSON.parse(text);
         state.sha = payload.content && payload.content.sha ? payload.content.sha : state.sha;
-        return true;
+        return payload.commit && payload.commit.sha ? payload.commit.sha : null;
       });
     });
   }
 
-  function purgeCdn() {
-    return window.fetch(PURGE + '?t=' + Date.now(), {
-      method: 'GET',
+  function pollCommit(expectedSha, deadline) {
+    return window.fetch(COMMITS_API + '?t=' + Date.now(), {
+      headers: apiHeaders(),
       cache: 'no-store'
     }).then(function (response) {
-      return response.ok ? response.json() : null;
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function (commit) {
+      if (commit && commit.sha === expectedSha) return true;
+      if (Date.now() >= deadline) return false;
+      return new Promise(function (resolve) {
+        window.setTimeout(resolve, 2000);
+      }).then(function () {
+        return pollCommit(expectedSha, deadline);
+      });
     }).catch(function () {
-      return null;
+      if (Date.now() >= deadline) return false;
+      return new Promise(function (resolve) {
+        window.setTimeout(resolve, 2000);
+      }).then(function () {
+        return pollCommit(expectedSha, deadline);
+      });
     });
   }
 
@@ -580,13 +594,12 @@
     });
   }
 
-  function waitForPropagation(expectedUpdatedAt) {
+  function waitForPropagation(expectedUpdatedAt, commitSha) {
     var deadline = Date.now() + 30000;
-    return purgeCdn().then(function () {
-      return pollTable(CDN, expectedUpdatedAt, deadline);
-    }).then(function (confirmed) {
-      if (confirmed) return true;
-      return pollTable(RAW, expectedUpdatedAt, deadline);
+    if (!commitSha) return pollTable(RAW, expectedUpdatedAt, deadline);
+    return pollCommit(commitSha, deadline).then(function (visible) {
+      if (!visible) return false;
+      return pollTable(RAW_AT + commitSha + '/' + FILE, expectedUpdatedAt, deadline);
     });
   }
 
@@ -601,9 +614,9 @@
 
     setBusy(true);
     setStatus('Publicando...', 'busy');
-    publish(table, false).then(function () {
+    publish(table, false).then(function (commitSha) {
       setStatus('Publicado. Confirmando no endereço público...', 'busy');
-      return waitForPropagation(table.updatedAt).then(function (confirmed) {
+      return waitForPropagation(table.updatedAt, commitSha).then(function (confirmed) {
         if (confirmed) {
           state.updatedAt = table.updatedAt;
           dom.lastPublished.textContent = 'Última publicação: ' + formatDate(table.updatedAt);
