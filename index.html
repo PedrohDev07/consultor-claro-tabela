@@ -209,6 +209,8 @@
   var FILE = 'tabela.json';
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + FILE;
   var RAW = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/' + FILE;
+  var CDN = 'https://cdn.jsdelivr.net/gh/' + OWNER + '/' + REPO + '@' + BRANCH + '/' + FILE;
+  var PURGE = 'https://purge.jsdelivr.net/gh/' + OWNER + '/' + REPO + '@' + BRANCH + '/' + FILE;
   var TOKEN_KEY = 'consultorClaro.adminToken.v1';
 
   var state = {
@@ -543,26 +545,49 @@
     });
   }
 
+  function purgeCdn() {
+    return window.fetch(PURGE + '?t=' + Date.now(), {
+      method: 'GET',
+      cache: 'no-store'
+    }).then(function (response) {
+      return response.ok ? response.json() : null;
+    }).catch(function () {
+      return null;
+    });
+  }
+
+  function pollTable(url, expectedUpdatedAt, deadline) {
+    return window.fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now(), {
+      cache: 'no-store'
+    }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function (table) {
+      if (table && table.updatedAt === expectedUpdatedAt) return true;
+      if (Date.now() >= deadline) return false;
+      return new Promise(function (resolve) {
+        window.setTimeout(resolve, 2000);
+      }).then(function () {
+        return pollTable(url, expectedUpdatedAt, deadline);
+      });
+    }).catch(function () {
+      if (Date.now() >= deadline) return false;
+      return new Promise(function (resolve) {
+        window.setTimeout(resolve, 2000);
+      }).then(function () {
+        return pollTable(url, expectedUpdatedAt, deadline);
+      });
+    });
+  }
+
   function waitForPropagation(expectedUpdatedAt) {
     var deadline = Date.now() + 30000;
-    function attempt() {
-      return window.fetch(RAW + '?v=' + Date.now(), { cache: 'no-store' }).then(function (response) {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-      }).then(function (table) {
-        if (table && table.updatedAt === expectedUpdatedAt) return true;
-        if (Date.now() >= deadline) return false;
-        return new Promise(function (resolve) {
-          window.setTimeout(resolve, 2000);
-        }).then(attempt);
-      }).catch(function () {
-        if (Date.now() >= deadline) return false;
-        return new Promise(function (resolve) {
-          window.setTimeout(resolve, 2000);
-        }).then(attempt);
-      });
-    }
-    return attempt();
+    return purgeCdn().then(function () {
+      return pollTable(CDN, expectedUpdatedAt, deadline);
+    }).then(function (confirmed) {
+      if (confirmed) return true;
+      return pollTable(RAW, expectedUpdatedAt, deadline);
+    });
   }
 
   function publishFromForm() {
