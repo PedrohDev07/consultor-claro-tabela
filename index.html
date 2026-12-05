@@ -349,6 +349,15 @@
     return errors;
   }
 
+  function parsePrice(value) {
+    var text = String(value == null ? '' : value).trim().replace(/[^\d.,]/g, '');
+    if (!text) return NaN;
+    if (text.indexOf(',') >= 0) {
+      return Number(text.replace(/\./g, '').replace(',', '.'));
+    }
+    return Number(text);
+  }
+
   function collectTable() {
     var plans = [];
     Array.prototype.forEach.call(dom.planList.querySelectorAll('.plan'), function (card) {
@@ -359,7 +368,7 @@
       plans.push({
         id: card.getAttribute('data-plan-id') || newPlanId(),
         name: String(card.querySelector('.plan-name').value || '').trim(),
-        price: Number(String(card.querySelector('.plan-price').value || '').replace(/\./g, '').replace(',', '.')),
+        price: parsePrice(card.querySelector('.plan-price').value),
         badge: String(card.querySelector('.plan-badge').value || '').trim(),
         benefits: benefits
       });
