@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05T23:00:00.000Z",
+  "updatedAt": "2026-12-05T23:28:58.117Z",
   "title": "Consultor Claro",
   "campaignNote": "Oferta válida até o fim do mês ou enquanto durar a campanha. Sujeito à viabilidade técnica.",
   "plans": [
     {
       "id": "fibra-500",
       "name": "Combo Fibra 500 Mega",
-      "price": 99.9,
+      "price": 99.99,
       "badge": "Taxa Grátis",
       "benefits": [
         "500 Mega de internet fibra",
