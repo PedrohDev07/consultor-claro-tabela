@@ -1,16 +1,15 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-06T00:22:19.082Z",
+  "updatedAt": "2026-12-06T00:56:00.000Z",
   "title": "Consultor Claro",
   "campaignNote": "Oferta válida até o fim do mês ou enquanto durar a campanha. Sujeito à viabilidade técnica.",
   "plans": [
     {
       "id": "fibra-500",
-      "name": "Combo Fibra 200 Mega",
-      "price": 10,
-      "badge": "Instalação Grátis",
+      "name": "Combo Fibra 500 Mega",
+      "price": 99.9,
+      "badge": "Taxa Grátis",
       "benefits": [
-        "10 pães carioca",
         "500 Mega de internet fibra",
         "Wi-Fi 6 incluso",
         "Claro tv+ incluso",
