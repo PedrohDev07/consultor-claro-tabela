@@ -211,6 +211,7 @@
   var COMMITS_API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/commits/' + BRANCH;
   var RAW = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/' + FILE;
   var RAW_AT = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/';
+  var PURGE = 'https://purge.jsdelivr.net/gh/' + OWNER + '/' + REPO + '@' + BRANCH + '/' + FILE;
   var TOKEN_KEY = 'consultorClaro.adminToken.v1';
 
   var state = {
@@ -554,6 +555,15 @@
     });
   }
 
+  function purgeCdnForWeb() {
+    window.fetch(PURGE + '?t=' + Date.now(), {
+      method: 'GET',
+      cache: 'no-store'
+    }).catch(function () {
+      /* a versão web também usa o raw quando o CDN está atrasado */
+    });
+  }
+
   function pollCommit(expectedSha, deadline) {
     return window.fetch(COMMITS_API + '?t=' + Date.now(), {
       headers: apiHeaders(),
@@ -624,6 +634,7 @@
     setBusy(true);
     setStatus('Publicando...', 'busy');
     publish(table, false).then(function (commitSha) {
+      purgeCdnForWeb();
       setStatus('Publicado. Confirmando no endereço público...', 'busy');
       return waitForPropagation(table.updatedAt, commitSha).then(function (confirmed) {
         if (confirmed) {
